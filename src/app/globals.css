@@ -1,1 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap');
+
 @import "tailwindcss";
+
+@theme {
+  --breakpoint-sm: 576px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 992px;
+  --breakpoint-xl: 1200px;
+  --breakpoint-2xl: 1200px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+* {
+  font-family: "Lexend", sans-serif;
+}
+
+select, input, textarea, button {
+  outline: none;
+}
+
+/* container */
+.contain {
+  width: 1184px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 1199.98px) {
+  .contain {
+    width: 960px;
+  }
+}
+@media (max-width: 991.98px) {
+  .contain {
+    width: 740px;
+  }
+}
+@media (max-width: 767.98px) {
+  .contain {
+    width: 540px;
+  }
+}
+@media (max-width: 575.98px) {
+  .contain {
+    width: 100%;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+/* end container */
