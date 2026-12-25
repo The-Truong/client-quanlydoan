@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Cửa hàng đồ ăn THK",
+  title: "Cửa hàng đồ ăn HKT",
   description: "website bán đồ ăn uy tín",
 };
 

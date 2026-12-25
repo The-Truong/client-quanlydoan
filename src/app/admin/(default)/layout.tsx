@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: {
-    default: "Quản trị | Cửa hàng đồ ăn THK",
-    template: "%s | Admin THK",
+    default: "Quản trị | Cửa hàng đồ ăn HKT",
+    template: "%s | Admin HKT",
   },
 };
 

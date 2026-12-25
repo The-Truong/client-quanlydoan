@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-
+import "../../admin.css";
 export const metadata: Metadata = {
   title: {
-    default: "Tài khoản | Admin THK",
-    template: "%s | Admin THK",
+    default: "Tài khoản | Admin HKT",
+    template: "%s | Admin HKT",
   },
 };
 
@@ -13,6 +13,6 @@ export default function AccountLayout({
   children: React.ReactNode;
 }) {
   return (
-    <main>{children}</main>
+    <main className="foodie-bg min-h-screen py-[50px]">{children}</main>
   );
 }
