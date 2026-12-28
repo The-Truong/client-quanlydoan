@@ -57,7 +57,7 @@ const mainNavItems = [
 
 const accountNavItems = [
   {
-    href: "/admin/settings",
+    href: "/admin/setting/list",
     label: "Cài đặt chung",
     icon: FiSettings,
   },
