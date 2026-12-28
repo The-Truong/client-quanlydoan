@@ -1,25 +1,26 @@
 import type { Metadata } from "next";
-import { Header } from "../components/header/Header";
-import { Footer } from "../components/footer/Footer";
+import "../globals.css";
+import Header from "../components/header/Header";
+import Footer from "../components/footer/Footer";
 
 export const metadata: Metadata = {
   title: {
-    default: "Cửa hàng đồ ăn THK",
-    template: "%s | Cửa hàng đồ ăn THK",
+    default: "FoodieGo – Đặt đồ ăn online, giao tận nơi",
+    template: "%s | FoodieGo",
   },
-  description: "website bán đồ ăn uy tín",
+  description:
+    "Đặt món ngon online nhanh chóng: cơm, bún phở, pizza, burger, đồ uống và tráng miệng. Giao hàng nóng hổi trong 30 phút.",
 };
 
 export default function ClientLayout({
   children,
-}: {
-  children: React.ReactNode;
-}) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <>
       <Header />
-      <main>{children}</main>
+      <main className="flex-1">{children}</main>
       <Footer />
     </>
+        
   );
 }
