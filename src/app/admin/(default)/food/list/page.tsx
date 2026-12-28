@@ -288,7 +288,7 @@ export default function FoodListPage() {
 
           <div className="flex items-center gap-2">
             <Link
-              href="/admin/foods/create"
+              href="/admin/food/create"
               className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 px-4 text-sm font-semibold text-white shadow-[0_8px_18px_-6px_rgba(234,88,12,0.45)] transition-opacity hover:opacity-95"
             >
               <FiPlus className="h-4 w-4" aria-hidden="true" />
@@ -296,7 +296,7 @@ export default function FoodListPage() {
             </Link>
 
             <Link
-              href="/admin/foods/trash"
+              href="/admin/food/trash"
               aria-label="Thùng rác đồ ăn"
               title="Thùng rác"
               className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"

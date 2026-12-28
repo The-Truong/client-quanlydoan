@@ -62,7 +62,7 @@ const accountNavItems = [
     icon: FiSettings,
   },
   {
-    href: "/admin/profile",
+    href: "/admin/profile/edit",
     label: "Thông tin cá nhân",
     icon: FiUser,
   },

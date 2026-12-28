@@ -12,14 +12,13 @@ interface AuditInfo {
   at: string;
 }
 
-type CategoryStatus = "active" | "paused" | "deleted";
-
 interface CategoryItem {
   id: string;
   name: string;
+  slug: string;
   avatar: string;
   position: number;
-  status: CategoryStatus;
+  status: "active" | "paused";
   created: AuditInfo;
   updated: AuditInfo;
 }
@@ -28,6 +27,7 @@ const categories: CategoryItem[] = [
   {
     id: "CAT-01",
     name: "Cơm văn phòng",
+    slug: "com-van-phong",
     avatar: "/images/categories/com-van-phong.jpg",
     position: 1,
     status: "active",
@@ -37,6 +37,7 @@ const categories: CategoryItem[] = [
   {
     id: "CAT-02",
     name: "Bún & Phở",
+    slug: "bun-va-pho",
     avatar: "/images/categories/bun-pho.jpg",
     position: 2,
     status: "active",
@@ -46,6 +47,7 @@ const categories: CategoryItem[] = [
   {
     id: "CAT-03",
     name: "Đồ uống & Trà sữa",
+    slug: "do-uong-tra-sua",
     avatar: "/images/categories/do-uong.jpg",
     position: 3,
     status: "paused",
@@ -55,51 +57,14 @@ const categories: CategoryItem[] = [
   {
     id: "CAT-04",
     name: "Combo ăn vặt",
+    slug: "combo-an-vat",
     avatar: "/images/categories/combo.jpg",
     position: 4,
-    status: "deleted",
+    status: "active",
     created: { by: "Admin THK", at: "2026-12-19" },
     updated: { by: "Nguyễn Minh Anh", at: "2026-12-22" },
   },
 ];
-
-const statusTagConfig: Record<
-  CategoryStatus,
-  { label: string; style: React.CSSProperties }
-> = {
-  active: {
-    label: "Hoạt động",
-    style: { backgroundColor: "#CCF0EB", color: "#00B69B" },
-  },
-  paused: {
-    label: "Tạm dừng",
-    style: { backgroundColor: "#FFEDDD", color: "#FFA756" },
-  },
-  deleted: {
-    label: "Đã xóa",
-    style: { backgroundColor: "#FCD7D4", color: "#EF3826" },
-  },
-};
-
-function StatusTag({ status }: { status: CategoryStatus }) {
-  const item = statusTagConfig[status];
-
-  return (
-    <span
-      style={{
-        display: "inline-block",
-        padding: "6px 22px",
-        textAlign: "center",
-        borderRadius: "4.5px",
-        fontWeight: 700,
-        fontSize: "12px",
-        ...item.style,
-      }}
-    >
-      {item.label}
-    </span>
-  );
-}
 
 export default function CategoryListPage() {
   return (
@@ -133,7 +98,6 @@ export default function CategoryListPage() {
               <option value="all">Tất cả</option>
               <option value="active">Hoạt động</option>
               <option value="paused">Tạm dừng</option>
-              <option value="deleted">Đã xóa</option>
             </select>
           </div>
 
@@ -191,7 +155,7 @@ export default function CategoryListPage() {
           <div className="min-w-0 lg:col-span-2">
             <button
               type="button"
-              className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#EF3826] px-3 text-sm font-semibold text-white transition-opacity hover:opacity-95"
+              className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#EF3826] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-95 lg:w-auto"
             >
               <FiRotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>Xóa bộ lọc</span>
@@ -236,7 +200,7 @@ export default function CategoryListPage() {
           </div>
 
           <Link
-            href="/admin/categories/create"
+            href="/admin/category/create"
             className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 px-4 text-sm font-semibold text-white shadow-[0_8px_18px_-6px_rgba(234,88,12,0.45)] transition-opacity hover:opacity-95"
           >
             <FiPlus className="h-4 w-4" aria-hidden="true" />
@@ -280,10 +244,12 @@ export default function CategoryListPage() {
                     />
                   </td>
 
+                  {/* Tên danh mục */}
                   <td className="px-4 py-3.5 font-semibold whitespace-nowrap text-[#161B33]">
                     {item.name}
                   </td>
 
+                  {/* Ảnh đại diện 60x60, radius 6px */}
                   <td className="px-4 py-3.5 whitespace-nowrap">
                     <img
                       src={item.avatar}
@@ -292,14 +258,25 @@ export default function CategoryListPage() {
                     />
                   </td>
 
+                  {/* Vị trí */}
                   <td className="px-4 py-3.5 font-semibold whitespace-nowrap text-[#2D317A]">
                     {item.position}
                   </td>
 
+                  {/* Trạng thái */}
                   <td className="px-4 py-3.5 whitespace-nowrap">
-                    <StatusTag status={item.status} />
+                    {item.status === "active" ? (
+                      <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                        Hoạt động
+                      </span>
+                    ) : (
+                      <span className="inline-flex rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700">
+                        Tạm dừng
+                      </span>
+                    )}
                   </td>
 
+                  {/* Tạo bởi: tên trên, ngày dưới */}
                   <td className="px-4 py-3.5 whitespace-nowrap leading-snug">
                     <div className="font-medium text-[#161B33]">
                       {item.created.by}
@@ -309,6 +286,7 @@ export default function CategoryListPage() {
                     </div>
                   </td>
 
+                  {/* Cập nhật bởi: tên trên, ngày dưới */}
                   <td className="px-4 py-3.5 whitespace-nowrap leading-snug">
                     <div className="font-medium text-[#161B33]">
                       {item.updated.by}
@@ -318,6 +296,7 @@ export default function CategoryListPage() {
                     </div>
                   </td>
 
+                  {/* Hành động: 2 nút sửa & xóa liền nhau */}
                   <td className="px-4 py-3.5 text-right whitespace-nowrap">
                     <div className="inline-flex overflow-hidden rounded-lg border border-slate-200 bg-white">
                       <Link
