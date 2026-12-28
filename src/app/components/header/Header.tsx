@@ -34,7 +34,7 @@ const CART_COUNT = 3;
 
 function SearchForm({ className = "" }: { className?: string }) {
   return (
-    <form role="search" action="/tim-kiem" className={className}>
+    <form role="search" action="/search" className={className}>
       <div className="flex w-full items-center overflow-hidden rounded-full border border-gray-200 bg-gray-50 transition focus-within:border-blue-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-sky-100">
         <input
           type="search"
@@ -127,7 +127,7 @@ export default function Header() {
             </Link>
 
             <Link
-              href="/gio-hang"
+              href="/cart"
               className="relative flex items-center gap-2 rounded-full bg-blue-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-600"
             >
               <LuShoppingCart className="h-5 w-5" />
