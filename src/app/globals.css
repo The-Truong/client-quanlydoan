@@ -52,3 +52,15 @@ select, input, textarea, button {
   }
 }
 /* end container */
+
+.just-validate-error-label {
+  font-size: 12px;
+}
+
+.just-validate-error-field {
+  border-color: red !important;
+}
+
+.just-validate-success-field {
+  border-color: green !important;
+}
