@@ -1,8 +1,69 @@
+"use client";
 import Link from "next/link";
 import { CiForkAndKnife } from "react-icons/ci";
 import { FiLock, FiMail } from "react-icons/fi";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import JustValidate from "just-validate";
 
 export default function Login() {
+  const router = useRouter();
+  useEffect(() => {
+      const validator = new JustValidate("#loginForm");
+      validator
+          .addField('#email', [
+            {
+              rule: 'required',
+              errorMessage: 'Vui lòng nhập email!',
+            },
+            {
+              rule: 'email',
+              errorMessage: 'Email không đúng định dạng!',
+            },
+          ])
+          .addField('#password', [
+            {
+              rule: 'required',
+              errorMessage: 'Vui lòng nhập mật khẩu!',
+            }
+          ])
+          .onSuccess((event: any) => {
+            const email = event.target.email.value;
+            const password = event.target.password.value;
+            
+            const dataFinal = {
+              email: email,
+              password: password
+            }
+  
+            fetch(`${process.env.NEXT_PUBLIC_API_URL}/account/login`, {
+              method: "POST",
+              headers: {
+                "Content-type": "application/json",
+              },
+              body: JSON.stringify(dataFinal),
+              credentials: 'include', // gửi cookie cùng với request
+            })
+            .then(res => res.json())
+            .then(data => {
+              if(data.code == "error"){
+                toast.error(data.message);
+              }
+              if(data.code == "success"){
+                toast.success(data.message);
+                router.push(`/admin/dashboard`);
+              }
+            })
+            .catch((error) => {
+              toast.error("Hệ thống có lỗi vui lòng thử lại sau");
+              console.log("error: "+ error);
+            })
+          })
+          return () => {
+            validator.destroy();
+          };
+    }, [])
   return (
     <div className="mx-auto w-full max-w-[448px] rounded-[24px] border border-slate-100 bg-white p-6 shadow-[0_25px_50px_-12px_rgba(15,23,42,0.45)] sm:p-8">
       <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-orange-600 shadow-[0_10px_20px_-6px_rgba(234,88,12,0.45)]">
@@ -16,7 +77,7 @@ export default function Login() {
         Đăng nhập vào tài khoản Foodie Shop của bạn
       </p>
 
-      <form className="grid gap-4">
+      <form className="grid gap-4" id="loginForm">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="email" className="text-xs font-semibold text-[#161B33]">
             Email
@@ -61,9 +122,9 @@ export default function Login() {
         </div>
 
         <div className="flex items-center justify-between gap-2 pt-0.5">
-          <label htmlFor="remember" className="flex cursor-pointer items-center gap-2 text-sm text-slate-600">
+          <label htmlFor="agree" className="flex cursor-pointer items-center gap-2 text-sm text-slate-600">
             <input
-              id="remember"
+              id="agree"
               type="checkbox"
               className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#EA580C]"
             />
