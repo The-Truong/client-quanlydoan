@@ -1,5 +1,6 @@
 "use client";
 
+import { useAuth } from "@/hooks/useAuth";
 import Link from "next/link";
 import { FiBell, FiExternalLink, FiMenu } from "react-icons/fi";
 
@@ -8,6 +9,7 @@ interface HeaderProps {
 }
 
 export function Header({ onOpen }: HeaderProps) {
+  const { isLogin, infoAccount } = useAuth();
   return (
     <header className="fixed top-0 right-0 left-0 z-30 flex h-[72px] items-center justify-between gap-4 border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:left-[260px]">
       {/* Trái: Nút menu (< 992px) */}

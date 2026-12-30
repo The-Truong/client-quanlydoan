@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { CiForkAndKnife } from "react-icons/ci";
-import { FiLock, FiMail } from "react-icons/fi";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -83,16 +82,12 @@ export default function Login() {
             Email
           </label>
           <div className="relative">
-            <FiMail
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
-              aria-hidden="true"
-            />
             <input
               id="email"
               name="email"
               type="email"
               placeholder="Nhập email của bạn"
-              className="h-[44px] w-full rounded-[10px] border border-[#D8D8D8] bg-slate-50/60 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#F59E0B] focus:bg-white focus:outline-none"
+              className="h-[44px] w-full rounded-[10px] border border-[#D8D8D8] bg-slate-50/60 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#F59E0B] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
@@ -102,16 +97,12 @@ export default function Login() {
             Password
           </label>
           <div className="relative">
-            <FiLock
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
-              aria-hidden="true"
-            />
             <input
               id="password"
               name="password"
               type="password"
               placeholder="Nhập mật khẩu"
-              className="h-[44px] w-full rounded-[10px] border border-[#D8D8D8] bg-slate-50/60 pr-10 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#F59E0B] focus:bg-white focus:outline-none"
+              className="h-[44px] w-full rounded-[10px] border border-[#D8D8D8] bg-slate-50/60 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#F59E0B] focus:bg-white focus:outline-none"
             />
             <span
               className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-slate-400"

@@ -1,17 +1,8 @@
 "use client";
-
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CiForkAndKnife } from "react-icons/ci";
-import {
-  FiGrid,
-  FiMessageSquare,
-  FiPower,
-  FiSettings,
-  FiShoppingBag,
-  FiUser,
-  FiUsers,
-  FiX,
-} from "react-icons/fi";
+import { FiGrid, FiMessageSquare, FiPower, FiSettings, FiShoppingBag, FiUser, FiUsers, FiX } from "react-icons/fi";
 import { LuUtensilsCrossed } from "react-icons/lu";
 import { RxDashboard } from "react-icons/rx";
 
@@ -20,38 +11,47 @@ interface SidebarProps {
   onClose: () => void;
 }
 
+function isActive(pathname: string, base: string) {
+  //kiểm tra đường dẫn bắt đầu để active
+  return pathname === base || pathname.startsWith(base + "/");
+}
+
 const mainNavItems = [
   {
     href: "/admin/dashboard",
     label: "Tổng quan",
     icon: RxDashboard,
-    active: true,
+    base: "/admin/dashboard",
   },
   {
     href: "/admin/category/list",
     label: "Quản lý danh mục",
     icon: FiGrid,
+    base: "/admin/category",
   },
   {
     href: "/admin/food/list",
     label: "Quản lý đồ ăn",
     icon: LuUtensilsCrossed,
+    base: "/admin/food",
   },
   {
     href: "/admin/order/list",
     label: "Quản lý đơn hàng",
     icon: FiShoppingBag,
-    badge: "12",
+    base: "/admin/order",
   },
   {
     href: "/admin/user/list",
     label: "Quản lý người dùng",
     icon: FiUsers,
+    base: "/admin/user",
   },
   {
     href: "/admin/contact/list",
     label: "Quản lý thông tin liên hệ",
     icon: FiMessageSquare,
+    base: "/admin/contact",
   },
 ];
 
@@ -60,15 +60,18 @@ const accountNavItems = [
     href: "/admin/setting/list",
     label: "Cài đặt chung",
     icon: FiSettings,
+    base: "/admin/setting",
   },
   {
     href: "/admin/profile/edit",
     label: "Thông tin cá nhân",
     icon: FiUser,
+    base: "/admin/profile",
   },
 ];
 
 export function Sidebar({ open, onClose }: SidebarProps) {
+  const pathname = usePathname();
   return (
     <>
       {open && (
@@ -124,13 +127,15 @@ export function Sidebar({ open, onClose }: SidebarProps) {
           <div className="space-y-1">
             {mainNavItems.map((item) => {
               const Icon = item.icon;
+              //phần active
+              const active = isActive(pathname, item.base);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={onClose}
                   className={`flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-medium transition-colors ${
-                    item.active
+                    active
                       ? "bg-[#3A3D98] text-white shadow-[0_10px_22px_-10px_rgba(45,49,122,0.9)]"
                       : "text-slate-200/90 hover:bg-white/[0.06] hover:text-white"
                   }`}
@@ -138,18 +143,12 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                   <span className="flex min-w-0 items-center gap-3.5">
                     <Icon
                       className={`h-[18px] w-[18px] shrink-0 ${
-                        item.active ? "text-[#F59E0B]" : "text-slate-300"
+                        active ? "text-[#F59E0B]" : "text-slate-300"
                       }`}
                       aria-hidden="true"
                     />
                     <span className="truncate">{item.label}</span>
                   </span>
-
-                  {item.badge && (
-                    <span className="ml-2 shrink-0 rounded-full bg-[#3A2E25] px-2.5 py-0.5 text-xs font-semibold text-[#F59E0B]">
-                      {item.badge}
-                    </span>
-                  )}
                 </Link>
               );
             })}
@@ -161,15 +160,26 @@ export function Sidebar({ open, onClose }: SidebarProps) {
           <div className="space-y-1">
             {accountNavItems.map((item) => {
               const Icon = item.icon;
+              const active = isActive(pathname, item.base);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={onClose}
-                  className="flex items-center gap-3.5 rounded-2xl px-4 py-3 text-sm font-medium text-slate-200/90 transition-colors hover:bg-white/[0.06] hover:text-white"
+                  className={`flex items-center gap-3.5 rounded-2xl px-4 py-3 text-sm font-medium text-slate-200/90 transition-colors hover:bg-white/[0.06] hover:text-white
+                    ${
+                      active
+                        ? "bg-[#3A3D98] text-white shadow-[0_10px_22px_-10px_rgba(45,49,122,0.9)]"
+                        : "text-slate-200/90 hover:bg-white/[0.06] hover:text-white"
+                    }
+                  `}
                 >
                   <Icon
-                    className="h-[18px] w-[18px] shrink-0 text-slate-300"
+                    className={ `h-[18px] w-[18px] shrink-0
+                      ${
+                        active ? "text-[#F59E0B]" : "text-slate-300"
+                      }
+                    `}
                     aria-hidden="true"
                   />
                   <span className="truncate">{item.label}</span>
@@ -178,7 +188,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
             })}
 
             <Link
-              href="/admin/account/login"
+              href={`${process.env.NEXT_PUBLIC_API_URL}/account/logout`}
               onClick={onClose}
               className="flex items-center gap-3.5 rounded-2xl px-4 py-3 text-sm font-medium text-rose-400 transition-colors hover:bg-rose-500/10 hover:text-rose-300"
             >

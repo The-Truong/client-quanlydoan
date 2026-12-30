@@ -1,5 +1,4 @@
 "use client";
-
 import { Header } from "@/app/components/admin/header/Header";
 import { Sidebar } from "@/app/components/admin/sibar/Sibar";
 import { useState } from "react";

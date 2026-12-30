@@ -1,14 +1,7 @@
+"use client"
+import { useAuth } from "@/hooks/useAuth";
 import Link from "next/link";
-import {
-  LuMenu,
-  LuPhone,
-  LuSearch,
-  LuShoppingCart,
-  LuTruck,
-  LuUser,
-  LuUtensils,
-  LuX,
-} from "react-icons/lu";
+import { LuMenu, LuPhone, LuShoppingCart, LuTruck, LuUtensils, LuX } from "react-icons/lu";
 
 const navLinks = [
   { label: "Trang chủ", href: "/" },
@@ -31,29 +24,6 @@ const categories = [
 
 // Số lượng demo, sau này thay bằng dữ liệu thật từ giỏ hàng
 const CART_COUNT = 3;
-
-function SearchForm({ className = "" }: { className?: string }) {
-  return (
-    <form role="search" action="/search" className={className}>
-      <div className="flex w-full items-center overflow-hidden rounded-full border border-gray-200 bg-gray-50 transition focus-within:border-blue-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-sky-100">
-        <input
-          type="search"
-          name="q"
-          placeholder="Tìm món ăn, nhà hàng..."
-          aria-label="Tìm kiếm món ăn"
-          className="w-full bg-transparent px-5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
-        />
-        <button
-          type="submit"
-          aria-label="Tìm kiếm"
-          className="mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-500 text-white transition hover:bg-blue-600"
-        >
-          <LuSearch className="h-4 w-4" />
-        </button>
-      </div>
-    </form>
-  );
-}
 
 export default function Header() {
   return (
@@ -97,7 +67,10 @@ export default function Header() {
           </Link>
 
           {/* Menu desktop */}
-          <nav aria-label="Điều hướng chính" className="hidden xl:block">
+          <nav
+            aria-label="Điều hướng chính"
+            className="hidden flex-1 justify-center xl:flex"
+          >
             <ul className="flex items-center gap-1">
               {navLinks.map((item) => (
                 <li key={item.href}>
@@ -112,20 +85,8 @@ export default function Header() {
             </ul>
           </nav>
 
-          {/* Ô tìm kiếm (tablet trở lên) */}
-          <SearchForm className="hidden flex-1 md:block xl:max-w-md" />
-
           {/* Hành động bên phải */}
           <div className="ml-auto flex items-center gap-2">
-            <Link
-              href="/dang-nhap"
-              aria-label="Đăng nhập"
-              className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-sky-50 hover:text-blue-600 sm:flex"
-            >
-              <LuUser className="h-5 w-5" />
-              <span className="hidden lg:inline">Đăng nhập</span>
-            </Link>
-
             <Link
               href="/cart"
               className="relative flex items-center gap-2 rounded-full bg-blue-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-600"
@@ -150,7 +111,7 @@ export default function Header() {
       </div>
 
       {/* Menu mobile: hiện khi checkbox được tick */}
-      <div className="hidden border-b border-sky-100 bg-white shadow-inner peer-checked:block xl:hidden">
+      <div className="hidden border-b border-sky-100 bg-white shadow-inner peer-checked:max-xl:block">
         <nav aria-label="Menu di động" className="contain py-3">
           <ul className="flex flex-col">
             {navLinks.map((item) => (
@@ -163,15 +124,6 @@ export default function Header() {
                 </Link>
               </li>
             ))}
-            <li className="sm:hidden">
-              <Link
-                href="/dang-nhap"
-                className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm font-medium text-gray-700 transition hover:bg-sky-50 hover:text-blue-600"
-              >
-                <LuUser className="h-5 w-5" />
-                Đăng nhập
-              </Link>
-            </li>
           </ul>
           <label
             htmlFor="mobile-menu"
@@ -181,13 +133,6 @@ export default function Header() {
             Đóng menu
           </label>
         </nav>
-      </div>
-
-      {/* Ô tìm kiếm (mobile) */}
-      <div className="border-b border-sky-100 md:hidden">
-        <div className="contain py-3">
-          <SearchForm />
-        </div>
       </div>
 
       {/* Danh mục món ăn: cuộn ngang trên màn hình nhỏ */}
