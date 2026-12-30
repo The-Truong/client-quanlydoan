@@ -188,7 +188,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
             })}
 
             <Link
-              href={`${process.env.NEXT_PUBLIC_API_URL}/account/logout`}
+              href={`/admin/account/logout`}
               onClick={onClose}
               className="flex items-center gap-3.5 rounded-2xl px-4 py-3 text-sm font-medium text-rose-400 transition-colors hover:bg-rose-500/10 hover:text-rose-300"
             >

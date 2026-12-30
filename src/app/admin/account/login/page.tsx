@@ -83,6 +83,7 @@ export default function Login() {
           </label>
           <div className="relative">
             <input
+              autoComplete="email"
               id="email"
               name="email"
               type="email"
@@ -98,6 +99,7 @@ export default function Login() {
           </label>
           <div className="relative">
             <input
+              autoComplete="current-password"
               id="password"
               name="password"
               type="password"

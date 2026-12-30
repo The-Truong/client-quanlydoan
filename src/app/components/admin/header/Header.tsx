@@ -42,19 +42,23 @@ export function Header({ onOpen }: HeaderProps) {
           <FiBell className="h-[18px] w-[18px]" />
           <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#EA580C]" />
         </button>
-
-        <Link
-          href="/admin/profile"
-          className="flex items-center gap-2.5 rounded-xl py-1 pr-1 pl-1.5 transition-colors hover:bg-slate-50"
-        >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-xs font-bold text-white shadow-[0_6px_14px_-4px_rgba(234,88,12,0.45)]">
-            THK
-          </div>
-          <div className="hidden leading-tight sm:block">
-            <div className="text-sm font-semibold text-[#161B33]">Admin THK</div>
-            <div className="text-[11px] text-slate-500">Quản trị viên</div>
-          </div>
-        </Link>
+        {isLogin && infoAccount && (
+          <>
+            <Link
+              href="/admin/profile"
+              className="flex items-center gap-2.5 rounded-xl py-1 pr-1 pl-1.5 transition-colors hover:bg-slate-50"
+            >
+              {/* <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-xs font-bold text-white shadow-[0_6px_14px_-4px_rgba(234,88,12,0.45)]">
+                THK
+              </div> */}
+              <img src={infoAccount?.avatar} alt="Avatar" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+              <div className="hidden leading-tight sm:block">
+                <div className="text-sm font-semibold text-[#161B33]">{infoAccount?.fullName}</div>
+                <div className="text-[11px] text-slate-500">Quản trị viên</div>
+              </div>
+            </Link>
+          </>
+        )}
       </div>
     </header>
   );
