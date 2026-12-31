@@ -1,8 +1,96 @@
+"use client"
+import JustValidate from "just-validate";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { CiForkAndKnife } from "react-icons/ci";
 import { FiLock } from "react-icons/fi";
+import { toast } from "sonner";
 
 export default function ResetPassword() {
+  const router = useRouter();
+  useEffect(() => {
+      const validator = new JustValidate("#resetPasswordForm");
+      validator
+        .addField('#password', [
+          {
+            rule: 'required',
+            errorMessage: 'Vui lòng nhập mật khẩu!',
+          },
+          {
+            rule: 'strongPassword',
+            errorMessage: (value: string) => {
+              let html = ``;
+              if(value.length < 8){
+                html += `
+                  <div>Mật khẩu cần tối thiểu 8 ký tự<div>
+                `
+              }
+              if(!/[A-Z]/.test(value)){
+                html += `
+                  <div>Mật khẩu cần tối thiểu 1 chữ cái viết hoa<div>
+                `
+              }
+              if(!/[a-z]/.test(value)){
+                html += `
+                  <div>Mật khẩu cần tối thiểu 1 chữ cái viết thường<div>
+                `
+              }
+              if(!/[0-9]/.test(value)){
+                html += `
+                  <div>Mật khẩu cần tối thiểu 1 chữ số<div>
+                `
+              }
+              if(!/[!@#$%^&*(),.?":{}|<>]/.test(value)){
+                html += `
+                  <div>Mật khẩu cần tối thiểu 1 ký tự đặc biệt<div>
+                `
+              }
+              return html;
+            }
+          }
+        ])
+        .addField('#confirmPassword', [
+          {
+            rule: 'required',
+            errorMessage: 'Hãy nhập lại mật khẩu',
+            
+          },
+          {
+            validator: (value: string, context: any) => value==context["#password"].elem.value,
+            errorMessage: 'Mật khẩu nhập lại không trùng khớp!',
+          }
+        ])
+        .onSuccess((event: any) => {
+          const password = event.target.password.value;
+          
+          const dataFinal = {
+            password: password,
+          }
+
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/account/reset-password`, {
+            method: "POST",
+            headers: {
+              "Content-type": "application/json",
+            },
+            body: JSON.stringify(dataFinal),
+            credentials: 'include', // gửi cookie cùng với request
+          })
+          .then(res => res.json())
+          .then(data => {
+            if(data.code == "error"){
+              toast.error(data.message);
+            }
+            if(data.code == "success"){
+              toast.success(data.message);
+              router.push(`/admin/dashboard`);
+            }
+          })
+        })
+          return () => {
+            validator.destroy();
+          };
+    }, [])
   return (
     <div className="mx-auto w-full max-w-[448px] rounded-[24px] border border-slate-100 bg-white p-6 shadow-[0_25px_50px_-12px_rgba(15,23,42,0.45)] sm:p-8">
       <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-orange-600 shadow-[0_10px_20px_-6px_rgba(234,88,12,0.45)]">
@@ -16,7 +104,7 @@ export default function ResetPassword() {
         Đặt lại mật khẩu mới cho tài khoản của bạn
       </p>
 
-      <form className="grid gap-4">
+      <form className="grid gap-4" id="resetPasswordForm">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="password" className="text-xs font-semibold text-[#161B33]">
             Mật khẩu mới
