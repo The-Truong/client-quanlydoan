@@ -1,72 +1,28 @@
+"use client"
 import Link from "next/link";
-import {
-  FiEdit2,
-  FiPlus,
-  FiRotateCcw,
-  FiSearch,
-  FiTrash2,
-} from "react-icons/fi";
-
-interface AuditInfo {
-  by: string;
-  at: string;
-}
-
-interface CategoryItem {
-  id: string;
-  name: string;
-  slug: string;
-  avatar: string;
-  position: number;
-  status: "active" | "paused";
-  created: AuditInfo;
-  updated: AuditInfo;
-}
-
-const categories: CategoryItem[] = [
-  {
-    id: "CAT-01",
-    name: "Cơm văn phòng",
-    slug: "com-van-phong",
-    avatar: "/images/categories/com-van-phong.jpg",
-    position: 1,
-    status: "active",
-    created: { by: "Admin THK", at: "2026-12-02" },
-    updated: { by: "Admin THK", at: "2026-12-10" },
-  },
-  {
-    id: "CAT-02",
-    name: "Bún & Phở",
-    slug: "bun-va-pho",
-    avatar: "/images/categories/bun-pho.jpg",
-    position: 2,
-    status: "active",
-    created: { by: "Nguyễn Minh Anh", at: "2026-12-06" },
-    updated: { by: "Admin THK", at: "2026-12-14" },
-  },
-  {
-    id: "CAT-03",
-    name: "Đồ uống & Trà sữa",
-    slug: "do-uong-tra-sua",
-    avatar: "/images/categories/do-uong.jpg",
-    position: 3,
-    status: "paused",
-    created: { by: "Trần Hoàng Nam", at: "2026-12-12" },
-    updated: { by: "Trần Hoàng Nam", at: "2026-12-18" },
-  },
-  {
-    id: "CAT-04",
-    name: "Combo ăn vặt",
-    slug: "combo-an-vat",
-    avatar: "/images/categories/combo.jpg",
-    position: 4,
-    status: "active",
-    created: { by: "Admin THK", at: "2026-12-19" },
-    updated: { by: "Nguyễn Minh Anh", at: "2026-12-22" },
-  },
-];
+import { useEffect, useState } from "react";
+import { FiEdit2, FiPlus, FiRotateCcw, FiSearch, FiTrash2 } from "react-icons/fi";
 
 export default function CategoryListPage() {
+  const [accountList, setAccountList] = useState([]);
+  const [categoryList, setCategoryList] = useState([]);
+  const [refreshKey, setRefreshKey] = useState(0);
+  // lấy danh sách
+    useEffect(() => {
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/category/list`,{
+        credentials: "include",
+      })
+      .then(res => res.json())
+      .then(data => {
+        if(data.code == "success") {
+          setCategoryList(data.categoryList);
+          setAccountList(data.accountList);
+          console.log(data.categoryList);
+          console.log(data.accountList);
+        }
+      })
+    },[refreshKey])
+
   return (
     <div className="w-full min-w-0 space-y-5">
       {/* 1 Tiêu đề */}
@@ -97,7 +53,7 @@ export default function CategoryListPage() {
             >
               <option value="all">Tất cả</option>
               <option value="active">Hoạt động</option>
-              <option value="paused">Tạm dừng</option>
+              <option value="inactive">Tạm dừng</option>
             </select>
           </div>
 
@@ -114,10 +70,12 @@ export default function CategoryListPage() {
               defaultValue="all"
               className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-[#161B33] focus:border-[#F59E0B] focus:bg-white focus:outline-none"
             >
-              <option value="all">Tất cả người tạo</option>
-              <option value="Admin THK">Admin THK</option>
-              <option value="Nguyễn Minh Anh">Nguyễn Minh Anh</option>
-              <option value="Trần Hoàng Nam">Trần Hoàng Nam</option>
+              <option value="">Tất cả người tạo</option>
+              {accountList.map((account: any) => (
+                <option key={account._id} value={account._id}>
+                  {account.fullName}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -234,8 +192,8 @@ export default function CategoryListPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {categories.map((item) => (
-                <tr key={item.id} className="hover:bg-slate-50/60">
+              {categoryList.map((item: any, index: number) => (
+                <tr key={item._id} className="hover:bg-slate-50/60">
                   <td className="px-4 py-3.5">
                     <input
                       type="checkbox"
@@ -251,11 +209,17 @@ export default function CategoryListPage() {
 
                   {/* Ảnh đại diện 60x60, radius 6px */}
                   <td className="px-4 py-3.5 whitespace-nowrap">
-                    <img
-                      src={item.avatar}
-                      alt={item.name}
-                      className="h-[60px] w-[60px] rounded-[6px] border border-slate-200 object-cover"
-                    />
+                    {item?.avatar ? (
+                      <img
+                        src={item.avatar}
+                        alt={item.name}
+                        className="h-[60px] w-[60px] rounded-[6px] border border-slate-200 object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-[60px] w-[60px] items-center justify-center rounded-[6px] border border-slate-200 bg-slate-100 text-xs text-slate-400">
+                        No img
+                      </div>
+                    )}
                   </td>
 
                   {/* Vị trí */}
@@ -279,20 +243,20 @@ export default function CategoryListPage() {
                   {/* Tạo bởi: tên trên, ngày dưới */}
                   <td className="px-4 py-3.5 whitespace-nowrap leading-snug">
                     <div className="font-medium text-[#161B33]">
-                      {item.created.by}
+                      {item.createdByName}
                     </div>
                     <div className="text-xs text-slate-400">
-                      {item.created.at}
+                      {item.createdAtFormat}
                     </div>
                   </td>
 
                   {/* Cập nhật bởi: tên trên, ngày dưới */}
                   <td className="px-4 py-3.5 whitespace-nowrap leading-snug">
                     <div className="font-medium text-[#161B33]">
-                      {item.updated.by}
+                      {item.updatedByName}
                     </div>
                     <div className="text-xs text-slate-400">
-                      {item.updated.at}
+                      {item.updatedAtFormat}
                     </div>
                   </td>
 
@@ -300,7 +264,7 @@ export default function CategoryListPage() {
                   <td className="px-4 py-3.5 text-right whitespace-nowrap">
                     <div className="inline-flex overflow-hidden rounded-lg border border-slate-200 bg-white">
                       <Link
-                        href={`/admin/categories/${item.id}/edit`}
+                        href={`/admin/category/edit/${item._id}`}
                         aria-label={`Chỉnh sửa ${item.name}`}
                         className="inline-flex h-8 w-8 items-center justify-center text-slate-600 transition-colors hover:bg-indigo-50 hover:text-[#2D317A]"
                       >

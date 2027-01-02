@@ -16,7 +16,9 @@ export default function CreateCategoryPage() {
   const [refreshKey, setRefreshKey] = useState(0);
   // lấy danh sách danh mục
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/category/create`)
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/category/create`,{
+      credentials: "include",
+    })
     .then(res => res.json())
     .then(data => {
       if(data.code == "success") {
@@ -73,7 +75,6 @@ export default function CreateCategoryPage() {
           toast.error(data.message);
         }
         if(data.code == "success"){
-          console.log("thanh cong")
           toast.success(data.message);
           event.target.reset();
           setAvatars([]);

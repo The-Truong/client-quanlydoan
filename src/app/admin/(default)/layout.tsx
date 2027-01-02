@@ -1,5 +1,6 @@
 import { AdminShell } from "@/app/components/admin/adminshell/AdminShell";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: {
@@ -13,5 +14,9 @@ export default function DefaultAdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <AdminShell>{children}</AdminShell>;
+  return (
+    <Suspense>
+      <AdminShell>{children}</AdminShell>
+    </Suspense>
+  );
 }
