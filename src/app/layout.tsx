@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
   title: "Cửa hàng đồ ăn HKT",
@@ -11,6 +12,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="vi" data-scroll-behavior="smooth">
       <body>
         {children}
+        <Toaster position='top-right' richColors closeButton/>
       </body>
     </html>
   );

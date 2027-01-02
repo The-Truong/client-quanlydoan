@@ -16,7 +16,6 @@ export default function AccountLayout({
   return (
     <>
       <main className="foodie-bg min-h-screen py-[50px]">{children}</main>
-      <Toaster position='top-right' richColors closeButton/>
     </>
   );
 }

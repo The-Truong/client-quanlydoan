@@ -1,7 +1,87 @@
+"use client"
+import { CategoryOptions } from "@/app/components/categorylist/CategoryOptions";
+import { EditorMCE } from "@/app/components/editor/EditorMCE";
+import { UploadFilePond } from "@/app/components/upload/UploadFilePond";
+import JustValidate from "just-validate";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { FiArrowLeft, FiPlus } from "react-icons/fi";
+import { toast } from "sonner";
 
 export default function CreateCategoryPage() {
+  const [avatars, setAvatars] = useState<any>([]);
+  const [isValid, setIsValid] = useState(false);
+  const [categoryList, setCategoryList] = useState<any>([]);
+  const editorRef = useRef<any>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+  // lấy danh sách danh mục
+  useEffect(() => {
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/category/create`)
+    .then(res => res.json())
+    .then(data => {
+      if(data.code == "success") {
+        setCategoryList(data.categoryList);
+      }
+    })
+  },[refreshKey])
+
+  useEffect(() => {
+      // validate dữ liệu
+      const validator = new JustValidate('#categoryCreateForm');
+
+      validator
+        .addField('#name', [
+          {
+            rule: 'required',
+            errorMessage: 'Vui lòng nhập tên danh mục!',
+          },
+        ])
+        .onFail(() => {
+          setIsValid(false);
+        })
+        .onSuccess(() => {
+          setIsValid(true);
+        })
+    
+  },[])
+  
+  const handleSubmit = (event: any) => {
+    event.preventDefault(); // ngăn chặn hành vi load lại trang
+    if(isValid) {
+      const name = event.target.name.value;
+      const parent = event.target.parent.value;
+      const position = event.target.position.value;
+      const status = event.target.status.value;
+      const avatar = avatars.length > 0 ? avatars[0].file : null;
+      const description = editorRef.current ? editorRef.current.getContent() : '';
+      const formData = new FormData();
+      formData.append("name" ,name);
+      formData.append("parent" ,parent);
+      formData.append("position" ,position);
+      formData.append("status" ,status);
+      formData.append("avatar" ,avatar);
+      formData.append("description" ,description);
+      
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/category/create`, {
+        method: "POST",
+        body: formData,
+        credentials: "include"
+      })
+      .then(res => res.json())
+      .then(data => {
+        if(data.code == "error"){
+          toast.error(data.message);
+        }
+        if(data.code == "success"){
+          console.log("thanh cong")
+          toast.success(data.message);
+          event.target.reset();
+          setAvatars([]);
+          setRefreshKey((prev) => prev + 1);
+        }
+      })
+    }
+  }
   return (
     <div className="w-full min-w-0 space-y-5">
       {/* Tiêu đề */}
@@ -16,7 +96,7 @@ export default function CreateCategoryPage() {
 
       {/* Form tạo danh mục */}
       <section className="min-w-0 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_8px_24px_-16px_rgba(15,23,42,0.2)] sm:p-6">
-        <form className="space-y-5">
+        <form className="space-y-5" id="categoryCreateForm" onSubmit={handleSubmit}>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* Hàng 1: Tên danh mục + Danh mục cha */}
             <div className="min-w-0">
@@ -27,7 +107,7 @@ export default function CreateCategoryPage() {
                 Tên danh mục
               </label>
               <input
-                id="category-name"
+                id="name"
                 name="name"
                 type="text"
                 placeholder="Nhập tên danh mục..."
@@ -43,16 +123,13 @@ export default function CreateCategoryPage() {
                 Danh mục cha
               </label>
               <select
-                id="category-parent"
-                name="parentId"
+                id="parent"
+                name="parent"
                 defaultValue=""
                 className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-[#161B33] focus:border-[#F59E0B] focus:bg-white focus:outline-none"
               >
                 <option value="">-- Chọn danh mục --</option>
-                <option value="CAT-01">Cơm văn phòng</option>
-                <option value="CAT-02">Bún &amp; Phở</option>
-                <option value="CAT-03">Đồ uống &amp; Trà sữa</option>
-                <option value="CAT-04">Combo ăn vặt</option>
+                <CategoryOptions list={categoryList} />
               </select>
             </div>
 
@@ -65,7 +142,7 @@ export default function CreateCategoryPage() {
                 Vị trí
               </label>
               <input
-                id="category-position"
+                id="position"
                 name="position"
                 type="number"
                 min={1}
@@ -82,13 +159,13 @@ export default function CreateCategoryPage() {
                 Trạng thái
               </label>
               <select
-                id="category-status"
+                id="status"
                 name="status"
                 defaultValue="active"
                 className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-[#161B33] focus:border-[#F59E0B] focus:bg-white focus:outline-none"
               >
                 <option value="active">Hoạt động</option>
-                <option value="paused">Tạm dừng</option>
+                <option value="inactive">Tạm dừng</option>
               </select>
             </div>
 
@@ -100,29 +177,24 @@ export default function CreateCategoryPage() {
               >
                 Ảnh đại diện
               </label>
-              <input
-                id="category-avatar"
-                name="avatar"
-                type="file"
-                accept="image/*"
-                className="block w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border file:border-slate-200 file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#161B33] hover:file:bg-slate-100"
-              />
+              <UploadFilePond 
+                  files={avatars} 
+                  setFiles={setAvatars} 
+                  name="avatar" 
+                />
             </div>
 
             {/* Hàng 4: Mô tả chiếm 2 cột */}
             <div className="min-w-0 md:col-span-2">
               <label
-                htmlFor="category-description"
+                htmlFor="description"
                 className="mb-1.5 block text-xs font-semibold text-slate-600"
               >
                 Mô tả
               </label>
-              <textarea
-                id="category-description"
-                name="description"
-                rows={4}
-                placeholder="Nhập mô tả ngắn cho danh mục..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-[#161B33] placeholder:text-slate-400 focus:border-[#F59E0B] focus:bg-white focus:outline-none"
+              <EditorMCE
+                editorRef={editorRef}
+                id="description"
               />
             </div>
           </div>
@@ -130,7 +202,6 @@ export default function CreateCategoryPage() {
           {/* Cụm nút Tạo mới + Quay lại danh sách căn giữa */}
           <div className="flex flex-col items-center gap-3 pt-2">
             <button
-              type="submit"
               className="inline-flex h-10 min-w-[180px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 px-6 text-sm font-semibold text-white shadow-[0_8px_18px_-6px_rgba(234,88,12,0.45)] transition-opacity hover:opacity-95"
             >
               <FiPlus className="h-4 w-4" aria-hidden="true" />
