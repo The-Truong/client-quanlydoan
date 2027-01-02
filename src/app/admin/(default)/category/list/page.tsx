@@ -8,6 +8,62 @@ export default function CategoryListPage() {
   const [accountList, setAccountList] = useState([]);
   const [categoryList, setCategoryList] = useState([]);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [action, setAction] = useState("");
+
+  const handleChangeMulti = () => {
+    if (!action) {
+      toast.error("Vui lòng chọn hành động!");
+      return;
+    }
+
+    if (selectedIds.length < 1) {
+      toast.error("Vui lòng chọn ít nhất 1 bản ghi!");
+      return;
+    }
+
+    const dataFinal = {
+      option: action,
+      listId: selectedIds,
+    };
+
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/category/change-multi`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify(dataFinal),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.code === "error") {
+          toast.error(data.message);
+        }
+        if (data.code === "success") {
+          toast.success(data.message);
+          setSelectedIds([]);
+          setAction("");
+          setRefreshKey((prev) => prev + 1);
+        }
+      });
+  };
+
+  // check all
+  const isAllChecked =
+    categoryList.length > 0 && selectedIds.length === categoryList.length;
+
+  const handleCheckAll = (checked: boolean) => {
+    setSelectedIds(checked ? categoryList.map((item: any) => item._id) : []);
+  };
+
+  const handleCheckItem = (id: string, checked: boolean) => {
+    setSelectedIds((prev) =>
+      checked ? [...prev, id] : prev.filter((item) => item !== id)
+    );
+  };
+  //end check all
+
 
   // lấy danh sách
     useEffect(() => {
@@ -19,8 +75,6 @@ export default function CategoryListPage() {
         if(data.code == "success") {
           setCategoryList(data.categoryList);
           setAccountList(data.accountList);
-          console.log(data.categoryList);
-          console.log(data.accountList);
         }
       })
     },[refreshKey])
@@ -44,6 +98,7 @@ export default function CategoryListPage() {
       })
     }
   }
+
 
   return (
     <div className="w-full min-w-0 space-y-5">
@@ -149,17 +204,18 @@ export default function CategoryListPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <select
             aria-label="Hành động hàng loạt"
-            defaultValue=""
+            value={action}
+            onChange={(e) => setAction(e.target.value)}
             className="h-10 min-w-[165px] flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-[#161B33] focus:border-[#F59E0B] focus:bg-white focus:outline-none sm:flex-initial"
           >
             <option value="">Hành động</option>
             <option value="active">Hoạt động</option>
-            <option value="paused">Tạm dừng</option>
+            <option value="inactive">Tạm dừng</option>
             <option value="delete">Xóa</option>
           </select>
 
           <button
-            type="button"
+            onClick={handleChangeMulti}
             className="h-10 shrink-0 cursor-pointer rounded-xl bg-[#EF3826] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-95"
           >
             Áp dụng
@@ -199,6 +255,8 @@ export default function CategoryListPage() {
                   <input
                     type="checkbox"
                     aria-label="Chọn tất cả danh mục"
+                    checked={isAllChecked}
+                    onChange={(e) => handleCheckAll(e.target.checked)}
                     className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#2D317A]"
                   />
                 </th>
@@ -218,8 +276,11 @@ export default function CategoryListPage() {
                 <tr key={item._id} className="hover:bg-slate-50/60">
                   <td className="px-4 py-3.5">
                     <input
+                      defaultValue={item._id}
                       type="checkbox"
                       aria-label={`Chọn ${item.name}`}
+                      checked={selectedIds.includes(item._id)}
+                      onChange={(e) => handleCheckItem(item._id, e.target.checked)}
                       className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#2D317A]"
                     />
                   </td>
