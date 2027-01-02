@@ -1,5 +1,6 @@
 "use client"
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FiEdit2, FiPlus, FiRotateCcw, FiSearch, FiTrash2 } from "react-icons/fi";
 import { toast } from "sonner";
@@ -10,6 +11,80 @@ export default function CategoryListPage() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [action, setAction] = useState("");
+
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const [status, setStatus] = useState(searchParams.get("status") || "");
+  const [createdBy, setCreatedBy] = useState(searchParams.get("createdBy") || "");
+  const [startDate, setStartDate] = useState(searchParams.get("startDate") || "");
+  const [endDate, setEndDate] = useState(searchParams.get("endDate") || "");
+
+  // filter
+  const updateFilterUrl = (nextFilters: {
+    status: string;
+    createdBy: string;
+    startDate: string;
+    endDate: string;
+  }) => {
+    const params = new URLSearchParams(searchParams.toString());
+
+    (Object.entries(nextFilters) as [string, string][]).forEach(([key, val]) => {
+      if (val) {
+        params.set(key, val);
+      } else {
+        params.delete(key);
+      }
+    });
+
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname);
+  };
+
+  const handleFilterChange = (
+    field: "status" | "createdBy" | "startDate" | "endDate",
+    value: string
+  ) => {
+    const next = { status, createdBy, startDate, endDate, [field]: value };
+    setStatus(next.status);
+    setCreatedBy(next.createdBy);
+    setStartDate(next.startDate);
+    setEndDate(next.endDate);
+    setSelectedIds([]);
+    updateFilterUrl(next);
+  };
+
+  const handleResetFilter = () => {
+    const empty = { status: "", createdBy: "", startDate: "", endDate: "" };
+    setStatus("");
+    setCreatedBy("");
+    setStartDate("");
+    setEndDate("");
+    setSelectedIds([]);
+    updateFilterUrl(empty);
+  };
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (status) params.set("status", status);
+    if (createdBy) params.set("createdBy", createdBy);
+    if (startDate) params.set("startDate", startDate);
+    if (endDate) params.set("endDate", endDate);
+
+    const query = params.toString();
+    const url = `${process.env.NEXT_PUBLIC_API_URL}/category/list${query ? `?${query}` : ""}`;
+
+    fetch(url, { credentials: "include" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.code === "success") {
+          setCategoryList(data.categoryList);
+          setAccountList(data.accountList);
+        }
+      });
+  }, [refreshKey, status, createdBy, startDate, endDate]);
+  //end filter
 
   const handleChangeMulti = () => {
     if (!action) {
@@ -125,7 +200,8 @@ export default function CategoryListPage() {
             </label>
             <select
               id="filter-status"
-              defaultValue="all"
+              value={status}
+              onChange={(e) => handleFilterChange("status", e.target.value)}
               className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-[#161B33] focus:border-[#F59E0B] focus:bg-white focus:outline-none"
             >
               <option value="">Tất cả</option>
@@ -144,7 +220,8 @@ export default function CategoryListPage() {
             </label>
             <select
               id="filter-creator"
-              defaultValue="all"
+              value={createdBy}
+              onChange={(e) => handleFilterChange("createdBy", e.target.value)}
               className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-[#161B33] focus:border-[#F59E0B] focus:bg-white focus:outline-none"
             >
               <option value="">Tất cả người tạo</option>
@@ -167,6 +244,8 @@ export default function CategoryListPage() {
             <input
               id="filter-start-date"
               type="date"
+              value={startDate}
+              onChange={(e) => handleFilterChange("startDate", e.target.value)}
               className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-[#161B33] focus:border-[#F59E0B] focus:bg-white focus:outline-none"
             />
           </div>
@@ -182,6 +261,8 @@ export default function CategoryListPage() {
             <input
               id="filter-end-date"
               type="date"
+              value={endDate}
+              onChange={(e) => handleFilterChange("endDate", e.target.value)}
               className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-[#161B33] focus:border-[#F59E0B] focus:bg-white focus:outline-none"
             />
           </div>
@@ -189,7 +270,7 @@ export default function CategoryListPage() {
           {/* Xóa bộ lọc */}
           <div className="min-w-0 lg:col-span-2">
             <button
-              type="button"
+              onClick={handleResetFilter}
               className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#EF3826] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-95 lg:w-auto"
             >
               <FiRotateCcw className="h-4 w-4" aria-hidden="true" />
