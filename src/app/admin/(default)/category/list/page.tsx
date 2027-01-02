@@ -2,11 +2,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FiEdit2, FiPlus, FiRotateCcw, FiSearch, FiTrash2 } from "react-icons/fi";
+import { toast } from "sonner";
 
 export default function CategoryListPage() {
   const [accountList, setAccountList] = useState([]);
   const [categoryList, setCategoryList] = useState([]);
   const [refreshKey, setRefreshKey] = useState(0);
+
   // lấy danh sách
     useEffect(() => {
       fetch(`${process.env.NEXT_PUBLIC_API_URL}/category/list`,{
@@ -22,6 +24,26 @@ export default function CategoryListPage() {
         }
       })
     },[refreshKey])
+
+  const handleDelete = (id: string) => {
+    const isConfirm = confirm("Bạn có chắc chắn muốn xóa danh mục này không?");
+    if(isConfirm) {
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/category/delete/${id}`, {
+        method: "PATCH",
+        credentials: "include" // gửi kèm cookie
+      })
+      .then(res => res.json())
+      .then(data => {
+        if(data.code == "error"){
+          toast.error(data.message);
+        }
+        if(data.code == "success"){
+          toast.success(data.message);
+          setRefreshKey(refreshKey + 1);
+        }
+      })
+    }
+  }
 
   return (
     <div className="w-full min-w-0 space-y-5">
@@ -51,7 +73,7 @@ export default function CategoryListPage() {
               defaultValue="all"
               className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-[#161B33] focus:border-[#F59E0B] focus:bg-white focus:outline-none"
             >
-              <option value="all">Tất cả</option>
+              <option value="">Tất cả</option>
               <option value="active">Hoạt động</option>
               <option value="inactive">Tạm dừng</option>
             </select>
@@ -271,7 +293,7 @@ export default function CategoryListPage() {
                         <FiEdit2 className="h-4 w-4" aria-hidden="true" />
                       </Link>
                       <button
-                        type="button"
+                        onClick={() => handleDelete(item._id)}
                         aria-label={`Xóa ${item.name}`}
                         className="inline-flex h-8 w-8 cursor-pointer items-center justify-center border-l border-slate-200 text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-600"
                       >
